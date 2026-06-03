@@ -3,7 +3,9 @@ const CACHE_NAME = "nowbrief-v1";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -30,6 +32,13 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
+  // OPRAVA: Ak požiadavka smeruje na externý web (ipapi.co alebo openweathermap.org),
+  // úplne ju odignoruj a prepusť priamo do reálnej siete.
+  if (!event.request.url.startsWith(self.location.origin)) {
+    return; 
+  }
+
+  // Pre domáce súbory (index.html, manifest.json atď.) použi cache
   event.respondWith(
     caches.match(event.request)
       .then(response => {
